@@ -12,10 +12,10 @@ def start(message):
     keyboard = InlineKeyboardMarkup(row_width=2)
 
     keyboard.add(
-        InlineKeyboardButton("🛒 Buy Now", callback_data="buy"),
-        InlineKeyboardButton("🎁 Demo", callback_data="demo"),
+        InlineKeyboardButton("🛒 Buy Now (UPI)", callback_data="buy"),
+        InlineKeyboardButton("🎁 DEMO", callback_data="demo"),
         InlineKeyboardButton("👤 My Plan", callback_data="plan"),
-        InlineKeyboardButton("💬 Support", callback_data="support")
+        InlineKeyboardButton("💬 Contact Support", callback_data="support")
     )
 
     bot.send_message(
