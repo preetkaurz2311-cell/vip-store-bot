@@ -10,6 +10,7 @@ if not TOKEN:
 
 bot = telebot.TeleBot(TOKEN)
 
+# ORIGINAL WELCOME MESSAGE - UNCHANGED
 WELCOME_MESSAGE = """
 🔥 WELCOME TO VIP STORE 🔥
 
@@ -22,6 +23,7 @@ Welcome! We're glad to have you here.
 👇 Select an option below:
 """
 
+# VIP SUBSCRIPTION MESSAGE
 VIP_MESSAGE = """
 ⚡ Vip
 ━━━━━━━━━━━━━━━━━━━━━━━
@@ -37,8 +39,8 @@ VIP_MESSAGE = """
 🔒 Upgrade now and enjoy a true Vip experience.
 """
 
-@bot.message_handler(commands=['start'])
-def start(message):
+# MAIN MENU
+def main_menu():
     keyboard = InlineKeyboardMarkup(row_width=2)
 
     keyboard.add(
@@ -47,49 +49,72 @@ def start(message):
         InlineKeyboardButton("🔎 My Plan", callback_data="plan"),
         InlineKeyboardButton("💬 Contact Support", callback_data="support")
     )
+    return keyboard
 
+# VIP PLANS MENU
+def vip_menu():
+    keyboard = InlineKeyboardMarkup(row_width=1)
+
+    keyboard.add(
+        InlineKeyboardButton(
+            "🎁 Monthly (30 days) ₹199",
+            callback_data="monthly"
+        ),
+        InlineKeyboardButton(
+            "🎁 3 Monthly (90 days) ₹499",
+            callback_data="three_months"
+        ),
+        InlineKeyboardButton(
+            "🎁 1 Yearly (365 days) ₹999",
+            callback_data="yearly"
+        ),
+        InlineKeyboardButton(
+            "⬅️ Back",
+            callback_data="back"
+        )
+    )
+    return keyboard
+
+# START COMMAND
+@bot.message_handler(commands=['start'])
+def start(message):
     bot.send_message(
         message.chat.id,
         WELCOME_MESSAGE,
-        reply_markup=keyboard
+        reply_markup=main_menu()
     )
 
+# BUTTON HANDLERS
 @bot.callback_query_handler(func=lambda call: True)
 def callbacks(call):
+
     chat_id = call.message.chat.id
+    message_id = call.message.message_id
 
     if call.data == "buy":
         bot.answer_callback_query(call.id)
 
-        keyboard = InlineKeyboardMarkup(row_width=1)
-        keyboard.add(
-            InlineKeyboardButton(
-                "🎁 Monthly (30 days) ₹199",
-                callback_data="monthly"
-            ),
-            InlineKeyboardButton(
-                "🎁 3 Monthly (90 days) ₹499",
-                callback_data="three_months"
-            ),
-            InlineKeyboardButton(
-                "🎁 1 Yearly (365 days) ₹999",
-                callback_data="yearly"
-            ),
-            InlineKeyboardButton(
-                "⬅️ Back",
-                callback_data="back"
-            )
+        bot.edit_message_text(
+            VIP_MESSAGE,
+            chat_id,
+            message_id,
+            reply_markup=vip_menu()
         )
 
-        bot.send_message(
+    elif call.data == "back":
+        bot.answer_callback_query(call.id)
+
+        bot.edit_message_text(
+            WELCOME_MESSAGE,
             chat_id,
-            VIP_MESSAGE,
-            reply_markup=keyboard
+            message_id,
+            reply_markup=main_menu()
         )
 
     elif call.data in ["monthly", "three_months", "yearly"]:
+
         bot.answer_callback_query(call.id)
-        
+
         plans = {
             "monthly": ("Monthly", 199, 30),
             "three_months": ("3 Monthly", 499, 90),
@@ -103,40 +128,34 @@ def callbacks(call):
             f"🎁 Selected Plan: {name}\n"
             f"💰 Price: ₹{price}\n"
             f"📅 Duration: {days} days\n\n"
-            "Payment setup coming next!"
-        )
-
-    elif call.data == "back":
-        bot.answer_callback_query(call.id)
-
-        keyboard = InlineKeyboardMarkup(row_width=2)
-        keyboard.add(
-            InlineKeyboardButton("🛒 Buy Now (UPI)", callback_data="buy"),
-            InlineKeyboardButton("📺 DEMO", callback_data="demo"),
-            InlineKeyboardButton("🔎 My Plan", callback_data="plan"),
-            InlineKeyboardButton("💬 Contact Support", callback_data="support")
-        )
-
-        bot.send_message(
-            chat_id,
-            WELCOME_MESSAGE,
-            reply_markup=keyboard
+            "💳 Payment setup coming soon!"
         )
 
     elif call.data == "demo":
         bot.answer_callback_query(call.id)
-        bot.send_message(chat_id, "📺 DEMO\n\nDemo information coming soon.")
+        bot.send_message(
+            chat_id,
+            "📺 DEMO\n\nDemo information coming soon."
+        )
 
     elif call.data == "plan":
         bot.answer_callback_query(call.id)
-        bot.send_message(chat_id, "🔎 MY PLAN\n\nNo active subscription found.")
+        bot.send_message(
+            chat_id,
+            "🔎 MY PLAN\n\nNo active subscription found."
+        )
 
     elif call.data == "support":
         bot.answer_callback_query(call.id)
-        bot.send_message(chat_id, "💬 CONTACT SUPPORT\n\nContact our support team.")
+        bot.send_message(
+            chat_id,
+            "💬 CONTACT SUPPORT\n\nContact our support team."
+        )
 
     else:
         bot.answer_callback_query(call.id, "Invalid option")
 
-print("VIP STORE BOT IS RUNNING!")
+
+print("🔥 VIP STORE BOT IS RUNNING!")
+
 bot.infinity_polling(skip_pending=True)
