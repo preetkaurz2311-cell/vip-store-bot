@@ -1,1 +1,1 @@
-pyTelegramBotAPI
+python vip_bot.py
