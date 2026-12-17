@@ -20,7 +20,12 @@ def start(message):
 
     bot.send_message(
         message.chat.id,
-        "Welcome to VIP STORE!\n\nChoose an option below:",
+        "Welcome to VIP Store 👑🍑
+
+The Ultimate destination for premium entertainment 👍
+
+Exclusive VIP Access 👑🍑
+Click Below To See Plan 🔽🔽\n\nChoose an option below:",
         reply_markup=keyboard
     )
 
